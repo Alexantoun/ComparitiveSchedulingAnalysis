@@ -1,16 +1,29 @@
-# This is a sample Python script.
+#! /usr/bin/python
+from src.Simulation import *
+from src.Simulation.simulator import Simulator, SCHEDULER_POLICIES_E, RESOURCE_POLICIES_E
 
-# Press Shift+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
-
-
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
-
-
-# Press the green button in the gutter to run the script.
 if __name__ == '__main__':
-    print_hi('PyCharm')
+    sim = Simulator()
+    while(True):
+        try:
+            entry = SCHEDULER_POLICIES_E(int(input('Choose Scheduler:\n\t0. Best Effort\n\t1. RMS\n\t2. EDF\n')))
+            sim.schedulerPolicy = entry
+            break
+        except ValueError:
+            pass
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+    while(True):
+        try:
+            entry = RESOURCE_POLICIES_E(int(input("Choose Resource Access Policy:\n\t0. PCP\n\t1. PIP\n\t2. None\n")))
+            sim.resourcePolicy = entry
+            break
+        except ValueError:
+            pass
+
+    try:
+        sim.simulate()
+    except ValueError as e:
+        print(f"VALUE_ERROR: {e}")
+
+    print("Done")
+
