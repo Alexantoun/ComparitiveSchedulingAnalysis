@@ -1,4 +1,9 @@
 import enum
+from pathlib import Path
+from Tasks import task_queue as taskQueue
+
+BASE_DIR = Path(__file__).resolve().parent
+SCENARIOS_DIR = BASE_DIR.parent / "scenarios"
 
 class SCHEDULER_POLICIES_E(enum.Enum):
     BEST_EFFORT = 0
@@ -22,6 +27,14 @@ class Simulator:
             raise ValueError('ResourcePolicy must be set')
 
         print(f"Simulating with scheduler: {self.schedulerPolicy}, and resource: {self.resourcePolicy}")
+
+        csv_files = list(SCENARIOS_DIR.glob("*.csv"))
+        if not csv_files:
+            raise FileNotFoundError(f"No CSV files found for this simulator in {SCENARIOS_DIR}")
+
+        for scenario in csv_files:
+            with open(file=scenario, mode='r') as csv_file:
+                task_queue = taskQueue.task_queue(csv_file)
 
     @property
     def schedulerPolicy(self):
