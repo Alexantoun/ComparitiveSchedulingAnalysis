@@ -7,9 +7,14 @@ class task():
         self.deadline = int(task_parameters["period"]) + arrival_time
         self.instance = instance
         self.remainingExecutionTime = self.executionTime
+        self.criticalSectionStart = int(task_parameters["cs_start"])
+
+    def tick(self) -> bool:
+        self.remainingExecutionTime -= 1
+        return self.remainingExecutionTime == 0
 
     def ToString(self) -> str:
-        return f"TASK: {self.taskName}-{self.instance}, arrTime: {self.arrivalTime}, deadline: {self.deadline}, execTime: {self.executionTime}, csTime: {self.criticalSectionTime}"
+        return f"TASK: {self.taskName}-{self.instance}, arrTime: {self.arrivalTime}, deadline: {self.deadline}, execTime: {self.executionTime}, csTime: {self.criticalSectionTime}, cs-start: {self.criticalSectionStart}"
 
     @property
     def instance(self):
@@ -59,3 +64,13 @@ class task():
     @remainingExecutionTime.setter
     def remainingExecutionTime(self, remaining_execution_time):
         self._remainingExecutionTime = remaining_execution_time
+
+    @property
+    def criticalSectionStart(self):
+        return self._criticalSectionStart
+    @criticalSectionStart.setter
+    def criticalSectionStart(self, critical_section_start):
+        if critical_section_start + self.criticalSectionTime > self.executionTime:
+            raise ValueError(
+                f"{self.taskName} invalid. critical section time: {self.criticalSectionTime}, critical section starts after {critical_section_start}, execution time: {self.executionTime}.")
+        self._criticalSectionStart = critical_section_start
