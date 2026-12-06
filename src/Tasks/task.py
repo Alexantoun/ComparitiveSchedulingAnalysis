@@ -11,6 +11,7 @@ class task():
 
     def tick(self) -> bool:
         self.remainingExecutionTime -= 1
+        print("\n\n----\t Still need to figure out what to do with critical section\t----")
         return self.remainingExecutionTime == 0
 
     def ToString(self) -> str:
