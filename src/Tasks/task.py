@@ -1,40 +1,61 @@
 class task():
-    def __init__(self, name, period, execution_time, critical_section_time):
-        self.taskName = name
-        self.criticalSectionTime = critical_section_time
-        self.executionTime = execution_time
-        self.period = period
+    def __init__(self, task_parameters: dict, arrival_time: int, instance: int):
+        self.taskName = task_parameters["name"]
+        self.criticalSectionTime = int(task_parameters["cs_time"])
+        self.executionTime = int(task_parameters["wcet"])
+        self.arrivalTime = arrival_time
+        self.deadline = int(task_parameters["period"]) + arrival_time
+        self.instance = instance
+        self.remainingExecutionTime = self.executionTime
 
-        print(f"Created task {self.taskName}: Period = {self.period}, exec-time = {self.executionTime}, critical-section-time = {self.criticalSectionTime}")
+    def ToString(self) -> str:
+        return f"TASK: {self.taskName}-{self.instance}, arrTime: {self.arrivalTime}, deadline: {self.deadline}, execTime: {self.executionTime}, csTime: {self.criticalSectionTime}"
+
+    @property
+    def instance(self):
+        return self._instance
+    @instance.setter
+    def instance(self, instance):
+        self._instance = instance
 
     @property
     def taskName(self):
         return self._taskName
+    @taskName.setter
+    def taskName(self, name):
+        self._taskName = name
 
     @property
     def executionTime(self):
         return self._executionTime
-
-    @property
-    def criticalSectionTime(self):
-        return self._criticalSectionTime
-
-    @property
-    def period(self):
-        return self._period
-
     @executionTime.setter
     def executionTime(self, execution_time):
         self._executionTime = execution_time
 
+    @property
+    def criticalSectionTime(self):
+        return self._criticalSectionTime
     @criticalSectionTime.setter
     def criticalSectionTime(self, critical_section_time):
         self._criticalSectionTime = critical_section_time
 
-    @period.setter
-    def period(self, period):
-        self._period = period
+    @property
+    def deadline(self):
+        return self._deadline
+    @deadline.setter
+    def deadline(self, deadline):
+        self._deadline = deadline
 
-    @taskName.setter
-    def taskName(self, name):
-        self._taskName = name
+    @property
+    def arrivalTime(self):
+        return self._arrivalTime
+    @arrivalTime.setter
+    def arrivalTime(self, arrival_time):
+        self._arrivalTime = arrival_time
+
+    @property
+    def remainingExecutionTime(self):
+        return self._remainingExecutionTime
+    @remainingExecutionTime.setter
+    def remainingExecutionTime(self, remaining_execution_time):
+        self._remainingExecutionTime = remaining_execution_time

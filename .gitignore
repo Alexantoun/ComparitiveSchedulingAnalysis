@@ -5,3 +5,5 @@ Project Thoughts.md
 /src/Tasks/__pycache__
 /src/Simulation/__pycache__
 /src/Simulation/__pycache__
+__pycache__/
+.pytest_cache/
