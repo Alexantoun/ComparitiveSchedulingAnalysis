@@ -1,9 +1,22 @@
-import heapq
-
+﻿import heapq
 import pytest
-
 from Tasks import task_queue as taskQueue
 
+def test_base_priority_scenario(scenarios_dir, open_csv):
+    # periods T1=4, T2=5, T3=10, T4=20, T5=25 -> shorter period = higher priority
+    expected = {"T1": 5, "T2": 4, "T3": 3, "T4": 2, "T5": 1}
+    tq = taskQueue.task_queue(open_csv(scenarios_dir / "RMS_EDF_Schedulable.csv"))
+
+    jobs_by_task = {}
+    for _, _, job in tq.task_queue:
+        jobs_by_task.setdefault(job.taskName, []).append(job)
+
+    assert set(jobs_by_task) == set(expected)
+    for name, jobs in jobs_by_task.items():
+        for job in jobs:
+            assert job.basePriority == expected[name], (
+                f"{name}-{job.instance}: basePriority {job.basePriority}, expected {expected[name]}"
+            )
 
 def test_hyperperiod_two_tasks(fixtures_dir, open_csv):
     tq = taskQueue.task_queue(open_csv(fixtures_dir / "two_tasks.csv"))

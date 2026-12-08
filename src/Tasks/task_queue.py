@@ -16,12 +16,14 @@ class task_queue:
             task_periods.append(int(task_parameters[-1]["period"]))
 
         self.hyperperiod = math.lcm(*task_periods)
+        by_period = sorted(task_parameters, key=lambda row: int(row["period"]), reverse=True)
+        priority_of = {row["name"]: rank for rank, row in enumerate(by_period, start=1)}
 
         task_queue = []
         self._counter = itertools.count()
         for task_parameter in task_parameters:
             for instance, release in enumerate(range(0, self.hyperperiod, int(task_parameter["period"]) ), start=1): #Create new instance of task using task_parameter -> place into _task_queue
-                job = task.task(task_parameter, release, instance)
+                job = task.task(task_parameter, release, instance, priority_of[task_parameter["name"]])
                 print(f"created task: {job.ToString()}")
                 heapq.heappush(task_queue, (release, next(self._counter), job))
 

@@ -1,6 +1,7 @@
 import enum
+from multiprocessing.spawn import prepare
 from pathlib import Path
-from Tasks import task_queue as taskQueue
+from Tasks.task_queue import task_queue
 
 BASE_DIR = Path(__file__).resolve().parent
 SCENARIOS_DIR = BASE_DIR.parent / "scenarios"
@@ -20,6 +21,30 @@ class Simulator:
         self._schedulerPolicy = None
         self._resourcePolicy = None
 
+    def run(self, tasks: task_queue):
+        print(f"Running with hyperperiod = {tasks.hyperperiod}")
+        for time in range(tasks.hyperperiod):
+            pass
+
+        # for t in range(hyperperiod):
+        #     ready += tq.release(t)
+        #     while True:
+        #         job = scheduler.pick(ready)  # highest effective_priority
+        #         if job is None:
+        #             break  # idle tick
+        #         if job.at_cs_entry() and not resources.request(job, t):
+        #             ready.remove(job);
+        #             blocked.append(job)  # policy may raise the owner's priority here
+        #             continue  # pick again
+        #         break
+        #     if job:
+        #         job.tick()
+        #         if job.at_cs_exit():
+        #             woken = resources.release(job, t)  # restores priority, picks next owner
+        #             # move `woken` from blocked back to ready
+        #         if job.done(): ready.remove(job)
+        #     # check deadline misses here
+
     def simulate(self):
         if self.schedulerPolicy is None:
             raise ValueError('SchedulerPolicy must be set')
@@ -34,7 +59,8 @@ class Simulator:
 
         for scenario in csv_files:
             with open(file=scenario, mode='r') as csv_file:
-                task_queue = taskQueue.task_queue(csv_file)
+                taskQueue = task_queue(csv_file)
+                self.run(taskQueue)
 
     @property
     def schedulerPolicy(self):

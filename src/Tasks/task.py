@@ -1,5 +1,5 @@
 class task():
-    def __init__(self, task_parameters: dict, arrival_time: int, instance: int):
+    def __init__(self, task_parameters: dict, arrival_time: int, instance: int, base_priority: int):
         self.taskName = task_parameters["name"]
         self.criticalSectionTime = int(task_parameters["cs_time"])
         self.executionTime = int(task_parameters["wcet"])
@@ -8,6 +8,8 @@ class task():
         self.instance = instance
         self.remainingExecutionTime = self.executionTime
         self.criticalSectionStart = int(task_parameters["cs_start"])
+        self.basePriority = base_priority
+        self.effectivePriority = base_priority
 
     def tick(self) -> bool:
         self.remainingExecutionTime -= 1
@@ -15,7 +17,7 @@ class task():
         return self.remainingExecutionTime == 0
 
     def ToString(self) -> str:
-        return f"TASK: {self.taskName}-{self.instance}, arrTime: {self.arrivalTime}, deadline: {self.deadline}, execTime: {self.executionTime}, csTime: {self.criticalSectionTime}, cs-start: {self.criticalSectionStart}"
+        return f"TASK: {self.taskName}-{self.instance}, arrTime: {self.arrivalTime}, deadline: {self.deadline}, execTime: {self.executionTime}, csTime: {self.criticalSectionTime}, cs-start: {self.criticalSectionStart}, base_priority: {self.basePriority}, eff-priority: {self.effectivePriority}"
 
     @property
     def instance(self):
@@ -75,3 +77,17 @@ class task():
             raise ValueError(
                 f"{self.taskName} invalid. critical section time: {self.criticalSectionTime}, critical section starts after {critical_section_start}, execution time: {self.executionTime}.")
         self._criticalSectionStart = critical_section_start
+
+    @property
+    def basePriority(self) -> int:
+        return self._basePriority
+    @basePriority.setter
+    def basePriority(self, base_priority: int):
+        self._basePriority = base_priority
+
+    @property
+    def effectivePriority(self) -> int:
+        return self._effectivePriority
+    @effectivePriority.setter
+    def effectivePriority(self, effective_priority: int):
+        self._effectivePriority = effective_priority
