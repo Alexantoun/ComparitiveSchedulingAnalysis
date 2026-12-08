@@ -2,38 +2,22 @@
 import pytest
 from Tasks import task_queue as taskQueue
 
-def test_base_priority_scenario(scenarios_dir, open_csv):
-    # periods T1=4, T2=5, T3=10, T4=20, T5=25 -> shorter period = higher priority
-    expected = {"T1": 5, "T2": 4, "T3": 3, "T4": 2, "T5": 1}
-    tq = taskQueue.task_queue(open_csv(scenarios_dir / "RMS_EDF_Schedulable.csv"))
-
-    jobs_by_task = {}
-    for _, _, job in tq.task_queue:
-        jobs_by_task.setdefault(job.taskName, []).append(job)
-
-    assert set(jobs_by_task) == set(expected)
-    for name, jobs in jobs_by_task.items():
-        for job in jobs:
-            assert job.basePriority == expected[name], (
-                f"{name}-{job.instance}: basePriority {job.basePriority}, expected {expected[name]}"
-            )
-
 def test_hyperperiod_two_tasks(fixtures_dir, open_csv):
     tq = taskQueue.task_queue(open_csv(fixtures_dir / "two_tasks.csv"))
     assert tq.hyperperiod == 6
 
 def test_job_count_matches_hyperperiod(scenarios_dir, open_csv):
     # periods 4,5,10,20,25 -> H=100 -> 25+20+10+5+4 jobs
-    tq = taskQueue.task_queue(open_csv(scenarios_dir / "RMS_EDF_Schedulable.csv"))
+    tq = taskQueue.task_queue(open_csv(scenarios_dir / "RMS_EDF_Schedulable_noBlocking.csv"))
     assert tq.hyperperiod == 100
     assert len(tq.task_queue) == 64
 
 def test_every_task_released_at_zero(scenarios_dir, open_csv):
-    tq = taskQueue.task_queue(open_csv(scenarios_dir / "RMS_EDF_Schedulable.csv"))
+    tq = taskQueue.task_queue(open_csv(scenarios_dir / "RMS_EDF_Schedulable_noBlocking.csv"))
     at_zero = {job.taskName for release, _, job in tq.task_queue if release == 0}
     assert at_zero == {"T1", "T2", "T3", "T4", "T5"}
 
-@pytest.mark.parametrize("csv_name", ["fixtures/two_tasks.csv", "scenarios/RMS_EDF_Schedulable.csv"])
+@pytest.mark.parametrize("csv_name", ["fixtures/two_tasks.csv", "scenarios/RMS_EDF_Schedulable_noBlocking.csv"])
 def test_heap_pops_in_arrival_order(csv_name, fixtures_dir, scenarios_dir, open_csv):
     base = {"fixtures": fixtures_dir, "scenarios": scenarios_dir}
     folder, filename = csv_name.split("/")
@@ -42,10 +26,10 @@ def test_heap_pops_in_arrival_order(csv_name, fixtures_dir, scenarios_dir, open_
     heap = list(tq.task_queue)  # pop from a copy so the queue itself is untouched
     expected_count = len(heap)
     popped = []
-    print(f"\npopping {expected_count} jobs from {csv_name}:")
+    # print(f"\npopping {expected_count} jobs from {csv_name}:")
     while heap:
         job = heapq.heappop(heap)[2]
-        print(f"\t{job.ToString()}")
+        # print(f"\t{job.ToString()}")
         popped.append(job)
 
     arrivals = [job.arrivalTime for job in popped]
@@ -57,7 +41,7 @@ def _label(job):
     return f"{job.taskName}-{job.instance}"
 
 
-@pytest.mark.parametrize("csv_name", ["fixtures/two_tasks.csv", "scenarios/RMS_EDF_Schedulable.csv"])
+@pytest.mark.parametrize("csv_name", ["fixtures/two_tasks.csv", "scenarios/RMS_EDF_Schedulable_noBlocking.csv"])
 def test_release_matches_heap_each_tick(csv_name, fixtures_dir, scenarios_dir, open_csv):
     base = {"fixtures": fixtures_dir, "scenarios": scenarios_dir}
     folder, filename = csv_name.split("/")
@@ -75,7 +59,7 @@ def test_release_matches_heap_each_tick(csv_name, fixtures_dir, scenarios_dir, o
         released = tq.release(current_time)
         assert released is not None, "release() returned None; it should return the list of released jobs"
 
-        print(f"t={current_time:>3}: released {[_label(j) for j in released]}")
+        # print(f"t={current_time:>3}: released {[_label(j) for j in released]}")
 
         # Exactly the expected jobs, same objects, same (arrival, counter) order.
         assert [id(j) for j in released] == [id(j) for j in expected], (

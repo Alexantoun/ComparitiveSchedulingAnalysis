@@ -1,0 +1,4 @@
+name, period,wcet,cs_time,cs_start
+H, 5,1,1,0
+M, 6,3,0,0
+L, 20,3,3,0

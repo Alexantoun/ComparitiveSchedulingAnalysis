@@ -1,7 +1,14 @@
 #! /usr/bin/python
-from src.Simulation import *
 from src.Simulation.simulator import Simulator, SCHEDULER_POLICIES_E, RESOURCE_POLICIES_E
-FAST_ENTRY = True
+FAST_ENTRY = False
+
+def output_results(results: dict):
+    print()
+    for name, r in results.items():
+        unbounded = sum(1 for inv in r["inversions"] if inv[1] == "unbounded")
+        print(f"{name}:\n\tmissed={r['missed']}\n\tblocked-ticks={r['blocked_ticks']}  "
+              f"\n\tinversions={len(r['inversions'])} (unbounded={unbounded})  "
+              f"\n\tpreemptions={r['preemptions']}\n\tcontext_switches={r['context_switches']}")
 
 if __name__ == '__main__':
     sim = Simulator()
@@ -9,7 +16,7 @@ if __name__ == '__main__':
     if(not FAST_ENTRY):
         while(True):
             try:
-                entry = SCHEDULER_POLICIES_E(int(input('Choose Scheduler:\n\t0. Best Effort\n\t1. RMS\n\t2. EDF\n')))
+                entry = SCHEDULER_POLICIES_E(int(input('Choose Scheduler:\n\t1. RMS\n\t2. EDF\n')))
                 sim.schedulerPolicy = entry
                 break
             except ValueError:
@@ -17,19 +24,22 @@ if __name__ == '__main__':
 
         while(True):
             try:
-                entry = RESOURCE_POLICIES_E(int(input("Choose Resource Access Policy:\n\t0. PCP\n\t1. PIP\n\t2. None\n")))
+                entry = RESOURCE_POLICIES_E(int(input("Choose Resource Access Policy:\n\t1. PIP\n\t2. PCP\n\t3. None\n")))
                 sim.resourcePolicy = entry
                 break
             except ValueError:
                 pass
 
         try:
-            sim.simulate()
+            output_results(sim.simulate())
+
         except ValueError as e:
             print(f"VALUE_ERROR: {e}")
     else:
-        sim.schedulerPolicy = SCHEDULER_POLICIES_E(0)
-        sim.resourcePolicy = RESOURCE_POLICIES_E(0)
-        sim.simulate()
+        sim.schedulerPolicy = SCHEDULER_POLICIES_E(1)
+        sim.resourcePolicy = RESOURCE_POLICIES_E(3)
+        output_results(sim.simulate())
+
+
     print("Done")
 

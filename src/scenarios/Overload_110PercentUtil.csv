@@ -1,0 +1,4 @@
+name, period,wcet,cs_time,cs_start
+T1, 4,2,1,0
+T2, 5,2,1,1
+T3, 10,2,0,0
