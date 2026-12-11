@@ -8,3 +8,4 @@ Project Thoughts.md
 __pycache__/
 .pytest_cache/
 /logs
+/src/Simulation/__pycache__
