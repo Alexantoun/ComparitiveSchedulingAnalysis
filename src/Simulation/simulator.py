@@ -76,7 +76,8 @@ class Simulator:
                 "timeline": timeline,
                 "inversions": inversions,
                 "preemptions": _scheduler.preemptions,
-                "context_switches": _scheduler.context_switches}
+                "context_switches": _scheduler.context_switches,
+                "utilization": 1 - timeline.count(None) / len(timeline)}  # 1 - idle ticks / total ticks
 
     def simulate(self):
         if self.schedulerPolicy is None:

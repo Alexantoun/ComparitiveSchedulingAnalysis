@@ -8,7 +8,8 @@ def output_results(results: dict):
         unbounded = sum(1 for inv in r["inversions"] if inv[1] == "unbounded")
         print(f"{name}:\n\tmissed={r['missed']}\n\tblocked-ticks={r['blocked_ticks']}  "
               f"\n\tinversions={len(r['inversions'])} (unbounded={unbounded})  "
-              f"\n\tpreemptions={r['preemptions']}\n\tcontext_switches={r['context_switches']}")
+              f"\n\tpreemptions={r['preemptions']}\n\tcontext_switches={r['context_switches']}\n\tUtilization: {r['utilization']}"
+              f"\n\tTotal blocked time: {sum(r['blocked_ticks'].values())}")
 
 if __name__ == '__main__':
     sim = Simulator()
